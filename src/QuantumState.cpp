@@ -39,3 +39,14 @@ void QuantumState::printState() const {
     }
     std::cout << std::endl;
 }
+
+void QuantumState::x(int qubit) {
+    if((qubit < 0) || (qubit >= num_qubits_)) {throw std::invalid_argument("Invalid qubit index");}
+    for(size_t i = 0; i < amplitudes_.size(); i++) {
+        size_t j = i ^ (std::size_t{1} << qubit);
+        if (j >= i) {continue;}
+        std::complex<double> tmpAmp = amplitudes_.at(i);
+        amplitudes_.at(i) = amplitudes_.at(j);
+        amplitudes_.at(j) = tmpAmp;
+    }
+}
