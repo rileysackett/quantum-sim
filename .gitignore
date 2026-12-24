@@ -1,3 +1,4 @@
-qsim
+test_runner
+test_runner.exe
 *.o
 *.d

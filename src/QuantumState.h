@@ -17,7 +17,7 @@ class QuantumState {
     QuantumState(int num_qubits);
     int getNumQubits() const;
     const std::vector<std::complex<double>>& getAmplitudes() const;
-    void setAmplitudes(int,std::complex<double>);
+    void setAmplitude(int,std::complex<double>);
     bool isNormalized() const;
     double probability(std::size_t) const;
     double totalProbability() const;

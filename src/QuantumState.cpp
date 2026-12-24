@@ -16,7 +16,7 @@ const std::vector<std::complex<double>>& QuantumState::getAmplitudes() const {
     return amplitudes_;
 }
 
-void QuantumState::setAmplitudes(int index,std::complex<double> amplitude) {
+void QuantumState::setAmplitude(int index, std::complex<double> amplitude) {
     amplitudes_.at(index) = amplitude;
 }
 
@@ -31,7 +31,7 @@ double QuantumState::totalProbability() const {
     }
     return sum;
 }
-
+//checks that all probabilities of state sum to 1. tolerance for floating point error
 bool QuantumState::isNormalized() const {
     return std::abs(totalProbability() - 1.0) < 1e-12;
 }
@@ -49,11 +49,11 @@ void QuantumState::printState() const {
     }
     std::cout << std::endl;
 }
-
+//error check to ensure qubit being acted on actually exists
 void QuantumState::checkQubit(int qubit) {
     if((qubit < 0) || (qubit >= num_qubits_)) {throw std::invalid_argument("Invalid qubit index");}
 }
-
+//applies phase shift to chosen qubit using complex input
 void QuantumState::applyPhase(int qubit, std::complex<double> phase) {
     checkQubit(qubit);
     for(size_t i = 0; i < amplitudes_.size(); i++) {
@@ -62,7 +62,7 @@ void QuantumState::applyPhase(int qubit, std::complex<double> phase) {
         }
     }
 }
-
+//pauli x gate
 void QuantumState::x(int qubit) {
     checkQubit(qubit);
     for(size_t i = 0; i < amplitudes_.size(); i++) {
@@ -73,7 +73,7 @@ void QuantumState::x(int qubit) {
         amplitudes_.at(j) = tmpAmp;
     }
 }
-
+//pauli y gate
 void QuantumState::y(int qubit) {
     std::complex<double> w(0,1);
     std::complex<double> nw(0,-1);
@@ -86,11 +86,11 @@ void QuantumState::y(int qubit) {
         amplitudes_.at(j) = tmpAmp * nw;
     }
 }
-
+//pauli z gate
 void QuantumState::z(int qubit) {
     applyPhase(qubit, -1.0);
 }
-
+//hadamard gate
 void QuantumState::h(int qubit) {
     const double amp = 1.0/std::sqrt(2);
     checkQubit(qubit);
@@ -103,7 +103,7 @@ void QuantumState::h(int qubit) {
         amplitudes_.at(i) = (a-b)*amp;
     }
 }
-
+//controlled not gate
 void QuantumState::cnot(int control, int target) {
     checkQubit(control);
     checkQubit(target);
@@ -119,15 +119,15 @@ void QuantumState::cnot(int control, int target) {
         }
     }
 }
-
+//s gate
 void QuantumState::s(int qubit) {
     applyPhase(qubit, std::complex<double>(0.0, 1.0));
 }
-
+//t gate
 void QuantumState::t(int qubit) {
     applyPhase(qubit, std::polar(1.0, M_PI / 4));
 }
-
+//controlled z gate
 void QuantumState::cz(int control, int target) {
     checkQubit(control);
     checkQubit(target);
@@ -142,16 +142,18 @@ void QuantumState::cz(int control, int target) {
     }
 }
 
+//generic phase shift using polar complex num
 void QuantumState::phase(int qubit, double theta) {
     applyPhase(qubit, std::polar(1.0,theta));
 }
-
+//generates double between [0,1]
 double QuantumState::randomUnit() {
     std::uniform_real_distribution<double> dist(0.0, 1.0);
     return dist(rng_);
 }
 
- std::size_t QuantumState::measure() {
+//measure whole state
+std::size_t QuantumState::measure() {
     double d = randomUnit();
     double sum = 0;
     std::size_t outcome = amplitudes_.size() - 1;
@@ -167,6 +169,7 @@ double QuantumState::randomUnit() {
     return outcome;
 }
 
+//measure specific qubit
 std::size_t QuantumState::measure(int qubit) {
     checkQubit(qubit);
     double d = randomUnit();
@@ -188,7 +191,8 @@ std::size_t QuantumState::measure(int qubit) {
     return outcome;
 }
 
-//input number of measurement iterations. a vector will be returned with the the number of times that a given index of amplitudes_ was measured at its respective index.
+//input number of measurement iterations. 
+//a vector will be returned with the the number of times that a given index of amplitudes_ was measured at its respective index.
 std::vector<std::size_t> QuantumState::sample(std::size_t iterations) {
     std::vector<double> cumulative(amplitudes_.size());
     double sum = 0;
