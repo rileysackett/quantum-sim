@@ -5,6 +5,7 @@ QuantumState::QuantumState(int num_qubits) {
     num_qubits_ = num_qubits;
     amplitudes_.assign(std::size_t{1} << num_qubits_, 0.0);
     amplitudes_[0] = 1.0;
+    rng_.seed(std::random_device{}());
 }
 
 int QuantumState::getNumQubits() const {
@@ -143,4 +144,64 @@ void QuantumState::cz(int control, int target) {
 
 void QuantumState::phase(int qubit, double theta) {
     applyPhase(qubit, std::polar(1.0,theta));
+}
+
+double QuantumState::randomUnit() {
+    std::uniform_real_distribution<double> dist(0.0, 1.0);
+    return dist(rng_);
+}
+
+ std::size_t QuantumState::measure() {
+    double d = randomUnit();
+    double sum = 0;
+    std::size_t outcome = amplitudes_.size() - 1;
+    for(std::size_t i = 0; i < amplitudes_.size(); i++) {
+        sum += probability(i);
+        if (sum > d) {outcome = i; break;}
+    }
+    amplitudes_.at(outcome) = 1;
+    for(std::size_t j = 0; j < amplitudes_.size(); j++) {
+        if(j == outcome) {continue;}
+            amplitudes_.at(j) = 0;
+    }
+    return outcome;
+}
+
+std::size_t QuantumState::measure(int qubit) {
+    checkQubit(qubit);
+    double d = randomUnit();
+    double p1 = 0;
+    std::size_t outcome = 0;
+    double p;
+    for(size_t i = 0; i < amplitudes_.size(); i++) {
+        if (((i >> qubit) & 1) == 1) {p1 += probability(i);}
+    }
+    p = 1 - p1;
+    if (d < p1) {outcome = 1; p = p1;}
+    for(size_t i = 0; i < amplitudes_.size(); i++) {
+        if (((i >> qubit) & 1) == outcome) {
+            amplitudes_.at(i) /= std::sqrt(p);
+        } else {
+            amplitudes_.at(i) = 0;
+        }
+    }
+    return outcome;
+}
+
+//input number of measurement iterations. a vector will be returned with the the number of times that a given index of amplitudes_ was measured at its respective index.
+std::vector<std::size_t> QuantumState::sample(std::size_t iterations) {
+    std::vector<double> cumulative(amplitudes_.size());
+    double sum = 0;
+    for(std::size_t i = 0; i < amplitudes_.size(); i++) {
+        sum += probability(i);
+        cumulative.at(i) = sum;
+    }
+    std::vector<std::size_t> counts(amplitudes_.size(), 0);
+    for(std::size_t k = 0; k < iterations; k++) {
+        double d = randomUnit();
+        std::size_t outcome = std::upper_bound(cumulative.begin(), cumulative.end(), d) - cumulative.begin();
+        if (outcome >= amplitudes_.size()) {outcome = amplitudes_.size() - 1;}
+        counts.at(outcome)++;
+    }
+    return counts;
 }

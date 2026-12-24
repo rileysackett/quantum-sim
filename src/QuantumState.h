@@ -8,6 +8,8 @@
 #include <cmath>
 #include <cstddef>
 #include <stdexcept>
+#include <random>
+#include <algorithm>
 
 class QuantumState {
     public:
@@ -30,12 +32,17 @@ class QuantumState {
     void t(int);
     void cz(int,int);
     void phase(int,double);
-
+    //measurement
+    std::size_t measure();
+    std::size_t measure(int qubit);
+    std::vector<std::size_t> sample(std::size_t);
     private:
     int num_qubits_;
     std::vector<std::complex<double>> amplitudes_;
+    std::mt19937 rng_;
     void applyPhase(int qubit, std::complex<double> phase);
     void checkQubit(int);
+    double randomUnit();
 };
 
 #endif
